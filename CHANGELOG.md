@@ -2,7 +2,7 @@
 
 All notable changes to DupCaller are recorded here, most recent first.
 
-## [Unreleased]
+## [1.2.13] - 2026-11-19
 
 ### Added
 - Nextflow: `premade = "hg38"` / `"mm39"` (`--premade hg38` on the command line, `-G` in `examples/run_dupcaller_sample.sh`) replaces `reference`: the run downloads that genome's reference FASTA, DupCaller index, germline VCF and noise mask(s) (listed in `nextflow/assets/premade/<genome>.tsv`) with `gdown`, checks md5s where the source publishes them, unpacks and faidx-indexes the FASTA, stops before alignment if the DupCaller index does not match this DupCaller version, and builds the bwa-mem2 index. Everything is kept in `premade_dir` and reused by later runs. mm39 uses the germline VCF of `premade_strain` (none if unset) and calls chr1-chr19 + chrX unless `regions` is changed; `germline_vcf`/`noise_mask`, if set, replace the premade ones.
@@ -37,6 +37,8 @@ All notable changes to DupCaller are recorded here, most recent first.
 
 ### Fixed
 - Nextflow: `max_cpus`, `max_memory` and `max_time` set in `pipeline.config` (or any later `-c` file, including `examples/run_dupcaller_sample.sh`'s `-M`) were ignored: `check_max` read `nextflow.config`'s own params, which never has them, so no request was capped (only `--max_*` on the command line or `-params-file` worked). The directive closures now pass their params to `check_max`. Requests above a cap now get the cap, including on retries (e.g. `CALL_VARIANTS`' second retry asks for `max_time`, 120 h by default, rather than 192 h).
+- `call`: the SBS damage (single-strand mismatch, SSM) matrix `{sample}.dmg.tn.txt` misbinned every site whose reference or single-strand allele is G. The index's reference and trinucleotide arrays are uint8, so the matrix index trinucleotide + allele × 96 overflowed for G (3 × 96 = 288 wrapped to 32). Those sites were counted in the wrong cell of the matrix or fell outside the rows kept, which roughly halved the C-context damage opportunity and roughly doubled C>N damage rates. The index is now cast to int64 first. This changes the learned damage profile and therefore calls; the SRD (`.amp.tn.srd.txt`) path was not affected. Error profiles learned by earlier versions and reused with `-E` keep the old damage matrix; relearn them.
+- `estimate`: gene-bed chromosomes absent from `{sample}_coverage.bed.gz` (e.g. chrY for a reference or sample without it) are skipped with a warning instead of crashing the tabix fetch.
 
 ## [1.2.12] - 2026-10-15
 

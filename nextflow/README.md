@@ -452,7 +452,7 @@ SLURM.
 
 | Process(es) | Image | Registry |
 |---|---|---|
-| `INDEX_REFERENCE`, `TRIM_BARCODES`, `CALL_VARIANTS`, `ESTIMATE_BURDEN`, `PREMADE_DOWNLOAD`, `PREMADE_REFERENCE`, `PREMADE_CHECK_INDEX` | `ghcr.io/alexandrovlab/dupcaller:1.2.12` | GitHub Container Registry (AlexandrovLab) |
+| `INDEX_REFERENCE`, `TRIM_BARCODES`, `CALL_VARIANTS`, `ESTIMATE_BURDEN`, `PREMADE_DOWNLOAD`, `PREMADE_REFERENCE`, `PREMADE_CHECK_INDEX` | `ghcr.io/alexandrovlab/dupcaller:1.2.13` | GitHub Container Registry (AlexandrovLab) |
 | `BWA_MEM2_INDEX`, `PREMADE_BWA_MEM2_INDEX` | `quay.io/biocontainers/bwa-mem2:2.3--he70b90d_0` | quay.io |
 | `BWA_MEM2_SORT` | `community.wave.seqera.io/library/bwa-mem2_htslib_samtools:db98f81f55b64113` (bwa-mem2 2.3, samtools 1.22.1; nf-core's `bwamem2/mem` image) | Seqera Community |
 | `MARK_DUPLICATES` | `quay.io/biocontainers/gatk4:4.3.0.0--py36hdfd78af_0` | quay.io |
@@ -481,8 +481,8 @@ once and reused by every later run, including on offline compute nodes. To
 use a local copy of the DupCaller image:
 
 ```bash
-singularity pull dupcaller-1.2.12.sif docker://ghcr.io/alexandrovlab/dupcaller:1.2.12
-nextflow run nextflow/DupCaller.nf ... --dupcaller_container "$PWD/dupcaller-1.2.12.sif"
+singularity pull dupcaller-1.2.13.sif docker://ghcr.io/alexandrovlab/dupcaller:1.2.13
+nextflow run nextflow/DupCaller.nf ... --dupcaller_container "$PWD/dupcaller-1.2.13.sif"
 ```
 
 ## Output

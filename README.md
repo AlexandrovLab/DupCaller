@@ -196,13 +196,13 @@ pip install .
 
 ### Docker / Singularity
 
-A pre-built image is published by the Alexandrov Lab on the GitHub Container Registry at `ghcr.io/alexandrovlab/dupcaller:1.2.12` (public, no login needed). From the release after 1.2.12 on, each release's image is built from that release's tagged source by GitHub Actions (`.github/workflows/release.yml`), which runs the Nextflow mock test on it before publishing it and again on a fresh runner that pulls it anonymously.
+A pre-built image is published by the Alexandrov Lab on the GitHub Container Registry at `ghcr.io/alexandrovlab/dupcaller:1.2.13` (public, no login needed). From 1.2.13 on, each release's image is built from that release's tagged source by GitHub Actions (`.github/workflows/release.yml`), which runs the Nextflow mock test on it before publishing it and again on a fresh runner that pulls it anonymously.
 
 **Pull and run with Docker:**
 
 ```bash
-docker pull ghcr.io/alexandrovlab/dupcaller:1.2.12
-docker run --rm ghcr.io/alexandrovlab/dupcaller:1.2.12 DupCaller.py --help
+docker pull ghcr.io/alexandrovlab/dupcaller:1.2.13
+docker run --rm ghcr.io/alexandrovlab/dupcaller:1.2.13 DupCaller.py --help
 ```
 
 **Pull and run with Singularity:**
@@ -210,19 +210,19 @@ docker run --rm ghcr.io/alexandrovlab/dupcaller:1.2.12 DupCaller.py --help
 Pull the image (only needed once):
 
 ```bash
-singularity pull dupcaller-1.2.12.sif docker://ghcr.io/alexandrovlab/dupcaller:1.2.12
+singularity pull dupcaller-1.2.13.sif docker://ghcr.io/alexandrovlab/dupcaller:1.2.13
 ```
 
 For quick verification:
 
 ```bash
-singularity exec dupcaller-1.2.12.sif DupCaller.py --help
+singularity exec dupcaller-1.2.13.sif DupCaller.py --help
 ```
 
 For installation-free execution of DupCaller commands, run all DupCaller.py commands with `singularity exec` and binding of current directories:
 
 ```bash
-singularity exec --bind $(pwd):$(pwd) dupcaller-1.2.12.sif DupCaller.py {your commands}
+singularity exec --bind $(pwd):$(pwd) dupcaller-1.2.13.sif DupCaller.py {your commands}
 ```
 
 ---

@@ -253,16 +253,18 @@ def profileTriNucMismatches(
     )  # location where both strands are alt allele
     dmg_antimask[ds_alt] = False
 
-    F1R2_dmg_alt = reference_int.copy()
-    F2R1_dmg_alt = reference_int.copy()
+    # int64: the index's ref/trinuc arrays are uint8, and alt * 96 below
+    # overflows uint8 for alt >= 3 (G), misbinning G alleles.
+    F1R2_dmg_alt = reference_int.astype(np.int64)
+    F2R1_dmg_alt = reference_int.astype(np.int64)
     F1R2_dmg_alt[F1R2_alleles != reference_int] = F1R2_alleles[
         F1R2_alleles != reference_int
     ]
     F2R1_dmg_alt[F2R1_alleles != reference_int] = F2R1_alleles[
         F2R1_alleles != reference_int
     ]
-    F1R2_dmg_trinuc_masked = trinuc_int[dmg_antimask]
-    F2R1_dmg_trinuc_masked = trinuc_int[dmg_antimask]
+    F1R2_dmg_trinuc_masked = trinuc_int[dmg_antimask].astype(np.int64)
+    F2R1_dmg_trinuc_masked = trinuc_int[dmg_antimask].astype(np.int64)
     F1R2_dmg_alt_masked = F1R2_dmg_alt[dmg_antimask]
     F2R1_dmg_alt_masked = F2R1_dmg_alt[dmg_antimask]
     F1R2_dmg_trinuc_alt_1Dmap = F1R2_dmg_trinuc_masked + F1R2_dmg_alt_masked * 96
