@@ -534,6 +534,5 @@ task ran in it. CI (`.github/workflows/test.yml`) builds the image from the
 checked-out commit and runs this test on it with Nextflow 23.10.1 and
 24.10.4; `.github/workflows/release.yml` does the same for a release tag
 before publishing the image, then again with the published image pulled
-anonymously. See the main README's
-[Verify Installation](../README.md#verify-installation) for all three
-test suites.
+anonymously. The unit tests are in `tests/unit/`, and the command-line
+version of this test is `tests/mock_pipeline/test_mock_pipeline.py`.

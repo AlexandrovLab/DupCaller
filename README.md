@@ -9,19 +9,19 @@ DupCaller is a tool for calling somatic mutations and calculating somatic mutati
 ## Table of Contents
 
 - [Quick Start](#quick-start)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Verify Installation](#verify-installation)
-- [Pipeline](#pipeline)
-  - [Protocol Settings](#protocol-settings)
-  - [Step 1: Index Reference Genome](#step-1-index-reference-genome)
-  - [Step 2: Trim Barcodes](#step-2-trim-barcodes)
-  - [Step 3: Align Reads](#step-3-align-reads)
-  - [Step 4: Mark Duplicates](#step-4-mark-duplicates)
-  - [Step 5: Call Variants](#step-5-call-variants)
-  - [Step 6: Estimate Mutational Burden](#step-6-estimate-mutational-burden)
-  - [Step 7: Summarize Across Samples](#step-7-summarize-across-samples)
-  - [Optional: Aggregate Error Profiles Across Samples](#optional-aggregate-error-profiles-across-samples)
+- [Step-by-Step Pipeline](#step-by-step-pipeline)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Pipeline](#pipeline)
+    - [Protocol Settings](#protocol-settings)
+    - [Step 1: Index Reference Genome](#step-1-index-reference-genome)
+    - [Step 2: Trim Barcodes](#step-2-trim-barcodes)
+    - [Step 3: Align Reads](#step-3-align-reads)
+    - [Step 4: Mark Duplicates](#step-4-mark-duplicates)
+    - [Step 5: Call Variants](#step-5-call-variants)
+    - [Step 6: Estimate Mutational Burden](#step-6-estimate-mutational-burden)
+    - [Step 7: Summarize Across Samples](#step-7-summarize-across-samples)
+    - [Optional: Aggregate Error Profiles Across Samples](#optional-aggregate-error-profiles-across-samples)
 - [Results](#results)
 - [End-to-End Examples](#end-to-end-examples)
 - [Resources](#resources)
@@ -31,7 +31,17 @@ DupCaller is a tool for calling somatic mutations and calculating somatic mutati
 
 ---
 
+**Pick one route and click to expand it:**
+
+- [Quick Start](#quick-start): one Nextflow command, with the default human or mouse reference downloaded for you.
+- [Step-by-Step Pipeline](#step-by-step-pipeline): install DupCaller and run each step yourself, with your own reference and settings.
+
+---
+
 ## Quick Start
+
+<details>
+<summary><b>Click to expand the Quick Start (Nextflow)</b></summary>
 
 Use this if you have no preferred reference genome file and want to follow the developers' defaults: GRCh38 (human) or GRCm39 (mouse), with the reference FASTA, DupCaller index, germline VCF and noise/SNP mask(s) that `--premade` downloads (listed in [Resources](#resources)).
 
@@ -154,7 +164,14 @@ nextflow run nextflow/DupCaller.nf \
 
 If you have your own reference genome, see [Before running a real dataset](nextflow/README.md#before-running-a-real-dataset) and [One sample with your own reference](nextflow/README.md#one-sample-with-your-own-reference) in the Nextflow README, or run the command-line steps in [Pipeline](#pipeline) below.
 
+</details>
+
 ---
+
+## Step-by-Step Pipeline
+
+<details>
+<summary><b>Click to expand installation and the step-by-step pipeline</b></summary>
 
 ## Prerequisites
 
@@ -224,40 +241,6 @@ For installation-free execution of DupCaller commands, run all DupCaller.py comm
 ```bash
 singularity exec --bind $(pwd):$(pwd) dupcaller-1.2.13.sif DupCaller.py {your commands}
 ```
-
----
-
-## Verify Installation
-
-The repository ships three automated checks, the same ones GitHub Actions runs on every commit (`.github/workflows/test.yml`). Run them from the repository root. The two end-to-end tests run every step on a 3.2 kb synthetic genome with planted mutations and compare every deterministic output (VCFs, burdens, spectra, error profiles, stats) with the expected files in `tests/mock_pipeline/`, so a passing run reproduces the reference results exactly.
-
-`-rs` lists skipped tests with the reason: an end-to-end test **skips** instead of failing when a tool it needs is not on `PATH`, so a skip means "not checked", not "passed".
-
-**1. Unit tests** (DupCaller installed with pip, plus `tabix` from htslib):
-
-```bash
-conda activate DupCaller        # the environment from pip Installation
-pip install ".[test]"           # adds pytest
-pytest tests/unit/ -v -rs
-```
-
-**2. Mock end-to-end test, command line** (`index` → `trim` → `bwa-mem2 mem` → `gatk MarkDuplicates` → `call` → `estimate`, run directly; needs bwa-mem2, GATK, samtools and htslib, all in the environment from [pip Installation](#pip-installation)):
-
-```bash
-conda activate DupCaller
-pytest tests/mock_pipeline/test_mock_pipeline.py -v -rs
-```
-
-**3. Mock end-to-end test, Nextflow** (the same pipeline through `nextflow/DupCaller.nf` in containers, in 11 configurations: defaults, each optional input, tumor-only, and the `udseq` and `metacs` protocols). Needs Nextflow and Docker or Singularity on `PATH`, plus pytest and pysam (both in the DupCaller environment):
-
-```bash
-conda activate DupCaller
-conda install -y -c conda-forge -c bioconda nextflow=24.10.4   # if nextflow is not already on PATH
-module load singularity                                         # HPC only; skip with Docker
-pytest tests/mock_pipeline/test_mock_pipeline_nextflow.py -v -rs
-```
-
-It uses the DupCaller image pinned in `nextflow/nextflow.config`; set `DUPCALLER_IMAGE` to test another one (CI tests an image built from the checked-out commit this way). Without pytest, `tests/mock_pipeline/run_nextflow_pipeline.sh OUTDIR [docker|singularity] all` runs the same cases.
 
 ---
 
@@ -602,6 +585,8 @@ It sums each sample's `ERROR/{sample}.*.txt` count tables and re-fits the SRD am
 | -f    | --input-file  | File with one error-file prefix per line (e.g.`sample1/ERROR/sample1`), as an alternative or addition to `-i` | None    |
 | -o    | --output      | Output prefix for the aggregated error files (required)                                                           | None    |
 | -a    | --pseudocount | Pseudocount for the SRD matrix re-fit (same as`call -a`)                                                        | 0.5     |
+
+</details>
 
 ---
 
