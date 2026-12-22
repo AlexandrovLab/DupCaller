@@ -681,6 +681,7 @@ Most analyses only need the files below. `call` and `estimate` write them to the
 | `SBS/{sample}_sbs_burden.txt`<br>`INDEL/{sample}_indel_burden.txt`<br>`DBS/{sample}_dbs_burden.txt` | **Mutational burden**, uncorrected and corrected, with 95% confidence intervals. ([details](docs/estimate_outputs.md#burden-files-_sbs_burdentxt-_indel_burdentxt-_dbs_burdentxt)) |
 | `SBS/{sample}_sbs_96_corrected.txt`<br>`INDEL/{sample}_indel_83_corrected.txt`<br>`DBS/{sample}_dbs_78_corrected.txt` | **Mutational spectra**: uncorrected and corrected counts per SBS96, ID83 and DBS78 channel, for signature analysis. ([details](docs/estimate_outputs.md#per-context-corrected-count-tables)) |
 | `SBS/SBS_96_plots_{sample}.pdf`<br>`INDEL/ID_83_plots_{sample}.pdf`<br>`DBS/DBS_78_plots_{sample}.pdf` | **Spectrum plots** of the uncorrected and corrected counts. |
+| `{sample}_duplex_allele_counts.txt` | **Per-mutation allele counts**: one row per unique SNV or indel that passed all filters, with its duplex depth and allele counts, for assessing clonal expansion. Not written when `call` used `-sc/--skipCoveragePass`. ([details](docs/estimate_outputs.md#sample_duplex_allele_countstxt)) |
 | `{sample}_stats.txt` | **Quality metrics**: read families, duplication rate, efficiency, realized FDR and duplex coverage. ([details](docs/call_outputs.md#sample_statstxt)) |
 
 **Reading the burden files:**
@@ -689,7 +690,7 @@ Most analyses only need the files below. `call` and `estimate` write them to the
 - `Corrected burden` adjusts for the difference in sequence composition between the covered regions and the reference genome. Use it to compare samples.
 - `Mutation number per genome` is the corrected burden multiplied by `Reference base number`, the number of reference bases in the regions given with `-r`. It is the expected number of mutations **per haploid genome**; double it for a diploid genome.
 
-**All other files** (coverage, failed candidates, error profiles, burden by duplex group size, allele counts, per-gene coverage, re-estimation, logs) are described in [`docs/`](docs/index.md):
+**All other files** (coverage, failed candidates, error profiles, burden by duplex group size, per-gene coverage, re-estimation, logs) are described in [`docs/`](docs/index.md):
 
 - [All output files at a glance](docs/index.md#quick-file-index)
 - [`call` outputs](docs/call_outputs.md)
