@@ -22,8 +22,8 @@ DupCaller is a tool for calling somatic mutations and calculating somatic mutati
     - [Step 6: Estimate Mutational Burden](#step-6-estimate-mutational-burden)
     - [Step 7: Summarize Across Samples](#step-7-summarize-across-samples)
     - [Optional: Aggregate Error Profiles Across Samples](#optional-aggregate-error-profiles-across-samples)
+  - [End-to-End Examples](#end-to-end-examples)
 - [Results](#results)
-- [End-to-End Examples](#end-to-end-examples)
 - [Resources](#resources)
 - [Citation](#citation)
 - [Copyright](#copyright)
@@ -389,7 +389,7 @@ DupCaller.py call -b ${sample}.mkdped.bam -f reference.fa -o {output_prefix} \
 
 **Multi-threading:** Coverage files from different threads are automatically merged post-processing with region-aware boundary detection and tabix indexing.
 
-See the [Results](#results) section for descriptions of all output files.
+See [Results](#results) for the main output files and [`docs/`](docs/index.md) for all of them.
 
 #### Parameters
 
@@ -512,7 +512,7 @@ In the Nextflow pipeline, pass the same file as `--gene_bed`.
 
 #### Re-estimation for Specific Regions
 
-To re-estimate trinucleotide-corrected mutational burden in specific regions without re-running variant calling, use `-rb`. This is a separate mode: it writes only the `_re_estimate` files (see [Optional / Conditional Files](#optional--conditional-files)) and the parameter log, not the main burden outputs, so run it after a normal `estimate`. It needs the per-locus coverage, so it is unavailable when `call` was run with `-sc/--skipCoveragePass`:
+To re-estimate trinucleotide-corrected mutational burden in specific regions without re-running variant calling, use `-rb`. This is a separate mode: it writes only the `_re_estimate` files (see [Re-estimation Files](docs/estimate_outputs.md#re-estimation-files--rb--reestimatebed)) and the parameter log, not the main burden outputs, so run it after a normal `estimate`. It needs the per-locus coverage, so it is unavailable when `call` was run with `-sc/--skipCoveragePass`:
 
 ```bash
 DupCaller.py estimate -i sample -f reference.fa -r chr{1..22} chrX -rb {re_estimate}.bed.gz
@@ -585,91 +585,6 @@ It sums each sample's `ERROR/{sample}.*.txt` count tables and re-fits the SRD am
 | -f    | --input-file  | File with one error-file prefix per line (e.g.`sample1/ERROR/sample1`), as an alternative or addition to `-i` | None    |
 | -o    | --output      | Output prefix for the aggregated error files (required)                                                           | None    |
 | -a    | --pseudocount | Pseudocount for the SRD matrix re-fit (same as`call -a`)                                                        | 0.5     |
-
-</details>
-
----
-
-## Results
-
-For detailed column-by-column and field-by-field descriptions of every output file, see the [`docs/`](docs/) folder:
-
-- [`docs/call_outputs.md`](docs/call_outputs.md) — all files from `DupCaller.py call`
-- [`docs/estimate_outputs.md`](docs/estimate_outputs.md) — all files from `DupCaller.py estimate`
-- [`docs/summarize_outputs.md`](docs/summarize_outputs.md) — the cohort summary table from `DupCaller.py summarize`
-
-SBS/indel/DBS-specific outputs (VCFs, corrected-context tables, burden files, and signature plots) are written into per-type `SBS/`, `INDEL/`, and `DBS/` subfolders of the sample's output directory.
-
-### Core Output Files
-
-| File                                                      | Description                                                                                                                                         |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SBS/{sample}_sbs.vcf`                                  | VCF of detected SNVs (adjacent SNVs from the same read family are reported as DBS instead)                                                          |
-| `INDEL/{sample}_indel.vcf`                              | VCF of detected short indel mutations                                                                                                               |
-| `DBS/{sample}_dbs.vcf`                                  | VCF of detected dinucleotide substitution (DBS) mutations                                                                                           |
-| `{sample}_coverage.bed.gz`                              | Duplex coverage depths across genomic positions, merged across threads and tabix-indexed. Not written with `-sc/--skipCoveragePass`                  |
-| `{sample}_coverage.bed.gz.tbi`                          | Tabix index for the coverage BED file                                                                                                               |
-| `SBS/{sample}_trinuc_by_duplex_group.txt`               | Trinucleotide context counts grouped by duplex read number, used for SBS burden estimation                                                          |
-| `INDEL/{sample}_indel_by_duplex_group.txt`              | Indel context counts grouped by duplex read number, used for indel burden estimation                                                                |
-| `DBS/{sample}_dbs_by_duplex_group.txt`                  | 144-class dinucleotide context counts grouped by duplex read number, used for DBS burden estimation                                                 |
-| `{sample}_duplex_family_strand_composition.txt`         | Strand composition statistics for duplex read families                                                                                              |
-| `{sample}_duplex_family_strand_composition_heatmap.pdf` | Heatmap visualization of duplex family strand composition                                                                                           |
-| `{sample}_call_params.log`                              | Full record of all resolved parameters used for the`call` run                                                                                     |
-| `{sample}_stats.txt`                                    | Overall sequencing and analysis metrics                                                                                                             |
-
-### Error Profile Files
-
-Written to the `ERROR/` subfolder of the `call` output directory. If a complete set of the six files used for calling already exists there, learning is skipped and they are reused.
-
-| File                              | Description                                                                       |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| `ERROR/{sample}.amp.tn.txt`     | Amplification SBS mismatch counts by trinucleotide context (diagnostic only)      |
-| `ERROR/{sample}.amp.tn.srd.txt` | SRD-EM-fitted amplification SBS error-rate matrix used for calling                |
-| `ERROR/{sample}.dmg.tn.txt`     | Damage SBS error counts by trinucleotide context                                  |
-| `ERROR/{sample}.amp.hp.txt`     | Amplification indel error counts for homopolymer contexts                         |
-| `ERROR/{sample}.amp.str.txt`    | Amplification indel error counts for short-tandem-repeat contexts                 |
-| `ERROR/{sample}.dmg.hp.txt`     | Damage indel error counts for homopolymer contexts                                |
-| `ERROR/{sample}.dmg.str.txt`    | Damage indel error counts for short-tandem-repeat contexts                        |
-
-### Burden Estimation Files
-
-| File                                              | Description                                                                                                                                               |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SBS/{sample}_sbs_burden.txt`                   | SBS burden with uncorrected and corrected estimates and 95% confidence intervals                                                                          |
-| `INDEL/{sample}_indel_burden.txt`               | Indel burden with uncorrected and corrected estimates and 95% confidence intervals                                                                        |
-| `DBS/{sample}_dbs_burden.txt`                   | DBS burden with uncorrected and corrected estimates and 95% confidence intervals                                                                          |
-| `SBS/{sample}_sbs_96_corrected.txt`             | Corrected SBS counts across 96 trinucleotide contexts for signature analysis, including a`mutations_per_opportunity` column                             |
-| `INDEL/{sample}_indel_83_corrected.txt`         | Corrected indel counts across the 83 ID contexts, including a`mutations_per_opportunity` column                                                         |
-| `DBS/{sample}_dbs_78_corrected.txt`             | Corrected DBS counts across the 78 DBS contexts, including a`mutations_per_opportunity` column                                                          |
-| `SBS/{sample}_sbs_burden_by_group_size.txt`     | SBS burden stratified by duplex group size, both cumulative ("min group size >= N") and exact ("group size == N"), corrected and uncorrected, with 95% CI |
-| `INDEL/{sample}_indel_burden_by_group_size.txt` | Same stratification as above, for indels                                                                                                                  |
-| `DBS/{sample}_dbs_burden_by_group_size.txt`     | Same stratification as above, for DBS                                                                                                                     |
-| `{sample}_duplex_allele_counts.txt`             | Duplex depths and allele counts for each PASS SNV and indel. Not written when `call` used `-sc/--skipCoveragePass`                                        |
-| `{sample}_estimate_params.log`                  | Full record of all resolved parameters used for the`estimate` run. Written next to the sample folder (`{-i}_estimate_params.log`), not inside it            |
-
-`Mutation number per genome` (and its 95% bounds) in each `_burden.txt` is the corrected burden multiplied by `Reference base number`, the number of reference bases considered (one copy of each region in `-r`). It is therefore the expected number of mutations **per haploid genome**; double it for a diploid genome. The same applies to the per-channel `mutation_number_genome` column of `_sbs_96_corrected.txt` and `_indel_83_corrected.txt` and to `summarize`'s `*_mutations_per_genome` columns.
-
-### Visualization Files
-
-| File                                              | Description                                                                  |
-| ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `SBS/SBS_96_plots_{sample}.pdf`                 | 96-context SBS mutational signature plots (uncorrected and corrected counts) |
-| `INDEL/ID_83_plots_{sample}.pdf`                | 83-context indel (ID83) mutational signature plots                           |
-| `DBS/DBS_78_plots_{sample}.pdf`                 | 78-context DBS mutational signature plots                                    |
-| `SBS/{sample}_sbs_burden_by_group_size.pdf`     | SBS burden across cumulative and exact duplex group sizes                    |
-| `INDEL/{sample}_indel_burden_by_group_size.pdf` | Same, for indels                                                             |
-| `DBS/{sample}_dbs_burden_by_group_size.pdf`     | Same, for DBS                                                                |
-
-### Optional / Conditional Files
-
-| File                                              | Condition      | Description                                                   |
-| ------------------------------------------------- | -------------- | ------------------------------------------------------------- |
-| `{sample}_gene_coverage.txt`                    | `-gb` option | Mean duplex coverage per gene for dNdScv correction           |
-| `SBS/{sample}_sbs_burden_re_estimate.txt`       | `-rb` option | Re-estimated SBS burden for specific regions                  |
-| `INDEL/{sample}_indel_burden_re_estimate.txt`   | `-rb` option | Re-estimated indel burden for specific regions                |
-| `SBS/{sample}_sbs_96_corrected_re_estimate.txt` | `-rb` option | Re-estimated 96-context SBS counts for specific regions       |
-| `SBS/SBS_96_plots_{sample}_re_estimate.pdf`     | `-rb` option | Signature plots for re-estimated regions                      |
-| `SBS/{sample}_sbs_flt.vcf`                      | `-d` option  | SNV calls kept after the`--dilute` normal-comparison filter |
 
 ---
 
@@ -751,6 +666,35 @@ DupCaller.py call -b ${SAMPLE}.mkdped.bam -f ${REF} -o ${SAMPLE} \
 # 5. Estimate mutational burden
 DupCaller.py estimate -i ${SAMPLE} -f ${REF} -r chr{1..22} chrX
 ```
+
+</details>
+
+---
+
+## Results
+
+Most analyses only need the files below. `call` and `estimate` write them to the sample's output directory, with SBS, indel and DBS results in the `SBS/`, `INDEL/` and `DBS/` subfolders.
+
+| File | What it contains |
+| --- | --- |
+| `SBS/{sample}_sbs.vcf`<br>`INDEL/{sample}_indel.vcf`<br>`DBS/{sample}_dbs.vcf` | **Mutation calls** that passed all filters. Two adjacent SNVs from the same read family are reported once, as a DBS. ([details](docs/call_outputs.md#sbssample_sbsvcf-and-sbssample_sbs_failvcf)) |
+| `SBS/{sample}_sbs_burden.txt`<br>`INDEL/{sample}_indel_burden.txt`<br>`DBS/{sample}_dbs_burden.txt` | **Mutational burden**, uncorrected and corrected, with 95% confidence intervals. ([details](docs/estimate_outputs.md#burden-files-_sbs_burdentxt-_indel_burdentxt-_dbs_burdentxt)) |
+| `SBS/{sample}_sbs_96_corrected.txt`<br>`INDEL/{sample}_indel_83_corrected.txt`<br>`DBS/{sample}_dbs_78_corrected.txt` | **Mutational spectra**: uncorrected and corrected counts per SBS96, ID83 and DBS78 channel, for signature analysis. ([details](docs/estimate_outputs.md#per-context-corrected-count-tables)) |
+| `SBS/SBS_96_plots_{sample}.pdf`<br>`INDEL/ID_83_plots_{sample}.pdf`<br>`DBS/DBS_78_plots_{sample}.pdf` | **Spectrum plots** of the uncorrected and corrected counts. |
+| `{sample}_stats.txt` | **Quality metrics**: read families, duplication rate, efficiency, realized FDR and duplex coverage. ([details](docs/call_outputs.md#sample_statstxt)) |
+
+**Reading the burden files:**
+
+- `Uncorrected burden` is the number of mutations found divided by the duplex coverage, i.e. mutations per base.
+- `Corrected burden` adjusts for the difference in sequence composition between the covered regions and the reference genome. Use it to compare samples.
+- `Mutation number per genome` is the corrected burden multiplied by `Reference base number`, the number of reference bases in the regions given with `-r`. It is the expected number of mutations **per haploid genome**; double it for a diploid genome.
+
+**All other files** (coverage, failed candidates, error profiles, burden by duplex group size, allele counts, per-gene coverage, re-estimation, logs) are described in [`docs/`](docs/index.md):
+
+- [All output files at a glance](docs/index.md#quick-file-index)
+- [`call` outputs](docs/call_outputs.md)
+- [`estimate` outputs](docs/estimate_outputs.md)
+- [`summarize` outputs](docs/summarize_outputs.md)
 
 ---
 
